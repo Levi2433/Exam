@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -8,13 +7,13 @@ datasource db {
   provider = "postgresql"
 }
 
-enum Status{
+enum Status {
   active
   inactive
   freeze
 }
 
-enum Roles{
+enum Roles {
   superadmin
   admin
   teacher
@@ -22,70 +21,104 @@ enum Roles{
   creator
 }
 
-enum Gender{
+enum Gender {
   male
   female
 }
 
-model Center{
-  id Int @id @default(autoincrement())
-  name String
-  status Status @default(active)
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
-  creators Creator[]
-  branches Branch[]
+model Center {
+  id         Int       @id @default(autoincrement())
+  name       String
+  status     Status    @default(active)
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  creators   Creator[]
+  branches   Branch[]
 
   @@map("centers")
 }
 
-model Creator{
-  id Int @id @default(autoincrement())
-  fullname String
-  phone String @unique
-  email String @unique
-  password String
-  center_id Int
-  status Status @default(active)
+model Creator {
+  id         Int      @id @default(autoincrement())
+  fullname   String
+  phone      String   @unique
+  email      String   @unique
+  password   String
+  center_id  Int
+  status     Status   @default(active)
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
-  center Center @relation(fields: [center_id], references: [id])
+  center     Center   @relation(fields: [center_id], references: [id])
 
   @@map("creators")
 }
 
-model Branch{
-  id Int @id @default(autoincrement())
-  name String @unique
-  phone String @unique
-  addres String
-  center_id Int
-  status Status @default(active)
+model Branch {
+  id         Int      @id @default(autoincrement())
+  name       String   @unique
+  phone      String   @unique
+  addres     String
+  center_id  Int
+  status     Status   @default(active)
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
-  center Center @relation(fields: [center_id], references: [id])
-  users User[]
+  center  Center   @relation(fields: [center_id], references: [id])
+  users   User[]
+  courses Course[]
+  rooms   Room[]
 
   @@map("branches")
-  
 }
 
-model User{
-  id Int @id @default(autoincrement())
-  fullname String
-  phone String @unique
-  email String @unique
-  branch_id Int
-  role Roles 
+model User {
+  id         Int      @id @default(autoincrement())
+  fullname   String
+  phone      String   @unique
+  email      String   @unique
+  branch_id  Int
+  role       Roles
   birth_date DateTime
-  gender Gender
-  photo String?
-  password String
-  status Status @default(active)
+  gender     Gender
+  photo      String?
+  password   String
+  status     Status   @default(active)
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
-  branch Branch @relation(fields: [branch_id],references: [id])
+  branch Branch @relation(fields: [branch_id], references: [id])
+
   @@map("users")
+}
+
+model Course {
+  id             Int      @id @default(autoincrement())
+  name           String
+  branch_id      Int
+  duration_hours Int
+  duration_month Int
+  price          Decimal
+  description    String?
+  status         Status   @default(active)
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+
+  branch Branch @relation(fields: [branch_id], references: [id])
+
+  @@unique([name,branch_id])
+  @@map("courses")
+}
+
+model Room {
+  id         Int      @id @default(autoincrement())
+  name       String
+  branch_id  Int
+  capacity   Int
+  status     Status   @default(active)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  branch Branch @relation(fields: [branch_id], references: [id])
+
+  @@map("rooms")
 }

@@ -8,6 +8,8 @@ import { AuthModule } from './modules/auth/auth.module';
 import { RedisModule } from './common/redis/redis.module';
 import { SeederModule } from './core/seed/seeder.module';
 import { BranchesModule } from './modules/branches/branches.module';
+import { CoursesModule } from './modules/courses/courses.module';
+import { RoomsModule } from './modules/rooms/rooms.module';
 
 @Module({
   imports: [
@@ -19,7 +21,9 @@ import { BranchesModule } from './modules/branches/branches.module';
     CreatorsModule,
     RedisModule,
     SeederModule,
-    BranchesModule
+    BranchesModule,
+    CoursesModule,
+    RoomsModule
   ],
   
 })
