@@ -26,6 +26,16 @@ enum Gender {
   female
 }
 
+enum WeekDays {
+  monday
+  tuesday
+  wednesday
+  thursday
+  friday
+  saturday
+  sunday
+}
+
 model Center {
   id         Int       @id @default(autoincrement())
   name       String
@@ -63,10 +73,13 @@ model Branch {
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
-  center  Center   @relation(fields: [center_id], references: [id])
-  users   User[]
-  courses Course[]
-  rooms   Room[]
+  center        Center         @relation(fields: [center_id], references: [id])
+  users         User[]
+  courses       Course[]
+  rooms         Room[]
+  groupTeachers GroupTeacher[]
+  groupStudents GroupStudent[]
+  group         Group[]
 
   @@map("branches")
 }
@@ -86,7 +99,9 @@ model User {
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
-  branch Branch @relation(fields: [branch_id], references: [id])
+  branch        Branch         @relation(fields: [branch_id], references: [id])
+  groupTeachers GroupTeacher[]
+  groupStudents GroupStudent[]
 
   @@map("users")
 }
@@ -105,7 +120,9 @@ model Course {
 
   branch Branch @relation(fields: [branch_id], references: [id])
 
-  @@unique([name,branch_id])
+  group         Group[]
+
+  @@unique([name, branch_id])
   @@map("courses")
 }
 
@@ -120,5 +137,62 @@ model Room {
 
   branch Branch @relation(fields: [branch_id], references: [id])
 
+  group         Group[]
+
+  @@unique([name, branch_id])
   @@map("rooms")
+}
+
+model Group {
+  id            Int            @id @default(autoincrement())
+  name          String
+  course_id     Int
+  room_id       Int
+  branch_id     Int
+  week_days     WeekDays[]
+  start_time    String
+  start_date    DateTime
+  status        Status         @default(active)
+  created_at    DateTime       @default(now())
+  updated_at    DateTime       @updatedAt
+  groupStudents GroupStudent[]
+  groupTeachers GroupTeacher[]
+
+  branch Branch @relation(fields: [branch_id],references: [id])
+  course Course @relation(fields: [course_id],references: [id])
+  room Room @relation(fields: [room_id],references: [id])
+
+  @@map("groups")
+  @@unique([branch_id,name])
+}
+
+model GroupTeacher {
+  id         Int      @id @default(autoincrement())
+  teacher_id Int
+  group_id   Int
+  branch_id  Int
+  status     Status   @default(active)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  branch Branch @relation(fields: [branch_id], references: [id])
+  user   User   @relation(fields: [teacher_id], references: [id])
+  group  Group  @relation(fields: [group_id], references: [id])
+
+  @@map("groupTeachers")
+}
+
+
+model GroupStudent {
+  id         Int      @id @default(autoincrement())
+  student_id Int
+  group_id   Int
+  branch_id  Int
+  status     Status   @default(active)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  branch Branch @relation(fields: [branch_id], references: [id])
+  user   User   @relation(fields: [student_id], references: [id])
+  group  Group  @relation(fields: [group_id], references: [id])
 }
